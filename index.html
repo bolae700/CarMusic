@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAVLY MUSIC</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+        
+        :root {
+            --neon-cyan: #00f3ff;
+            --dark-bg: #0a0a12;
+            --card-bg: rgba(19, 19, 31, 0.9);
+            --text-color: #f0f0f0;
+            --accent: #ff0080;
+            --gray: #2a2a3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--dark-bg) url('https://xatimg.com/image/MIgzs1WSn1yd.png') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Montserrat', sans-serif;
+            padding: 15px;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .player-container {
+            width: 580px;
+            display: flex;
+            gap: 0;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+        }
+
+        .player-container::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 15px;
+            bottom: 15px;
+            width: 1px;
+            background: linear-gradient(to bottom, 
+                        transparent, 
+                        var(--neon-cyan), 
+                        transparent);
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .video-section {
+            flex: 1.8;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #player {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .controls-section {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-left: 15px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 14px;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+        .datetime {
+            font-size: 10px;
+            color: #a0a0c0;
+            font-weight: 500;
+        }
+
+        .track-info {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .track-title {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-artist {
+            font-size: 10px;
+            color: var(--neon-cyan);
+            font-weight: 500;
+        }
+
+        .progress-section {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-cyan), #00ccff);
+            width: 30%;
+            border-radius: 3px;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 5px var(--neon-cyan);
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9px;
+            color: #a0a0c0;
+            font-weight: 500;
+        }
+
+        .main-controls {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            color: var(--text-color);
+            font-size: 12px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            background: rgba(0, 243, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, var(--neon-cyan), #00ccff);
+            color: #000;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+
+        .play-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.7);
+        }
+
+        .interactive-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .interactive-btn {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.25);
+            border: none;
+            color: var(--text-color);
+            padding: 7px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 10px;
+            transition: all 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+        }
+
+        .interactive-btn:hover {
+            background: rgba(0, 243, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .liked {
+            color: var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.2);
+        }
+
+        .subscribe-container {
+            display: flex;
+            justify-content: center;
+            width: 580px;
+        }
+
+        .subscribe-btn-main {
+            background: linear-gradient(135deg, var(--neon-cyan), #0099ff);
+            color: #0a0a12;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 12px;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .subscribe-btn-main:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.7);
+        }
+
+        .playlist-section {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .playlist-title {
+            padding: 6px 8px;
+            background: rgba(0, 0, 0, 0.4);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--neon-cyan);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .playlist {
+            max-height: 90px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .playlist-item {
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .playlist-item:hover {
+            background: rgba(0, 243, 255, 0.1);
+        }
+
+        .playlist-item.active {
+            background: rgba(0, 243, 255, 0.15);
+            border-left: 3px solid var(--neon-cyan);
+        }
+
+        .playlist-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .playlist-track-title {
+            font-size: 11px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .playlist-artist {
+            font-size: 9px;
+            color: #a0a0c0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-number {
+            font-size: 10px;
+            color: var(--neon-cyan);
+            font-weight: 700;
+            width: 16px;
+            text-align: center;
+        }
+
+        /* Scrollbar */
+        .playlist::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .playlist::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .playlist::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 2px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="player-container">
+        <div class="video-section">
+            <div id="player"></div>
+        </div>
+        
+        <div class="controls-section">
+            <div class="header">
+                <div class="logo">PAVLY MUSIC</div>
+                <div class="datetime" id="datetime">MON JAN 01 - 12:00 PM</div>
+            </div>
+            
+            <div class="track-info">
+                <div class="track-title" id="track-title">SELECT A SONG FROM PLAYLIST</div>
+                <div class="track-artist" id="track-artist">PAVLY MUSIC</div>
+            </div>
+            
+            <div class="progress-section">
+                <div class="progress-container" id="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="time-display">
+                    <span id="current-time">0:00</span>
+                    <span id="duration">0:00</span>
+                </div>
+            </div>
+            
+            <div class="main-controls">
+                <button class="control-btn" id="shuffle-btn">
+                    <i class="fas fa-random"></i>
+                </button>
+                <button class="control-btn" id="prev-btn">
+                    <i class="fas fa-step-backward"></i>
+                </button>
+                <button class="control-btn play-btn" id="play-btn">
+                    <i class="fas fa-play"></i>
+                </button>
+                <button class="control-btn" id="next-btn">
+                    <i class="fas fa-step-forward"></i>
+                </button>
+                <button class="control-btn" id="repeat-btn">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+            
+            <div class="interactive-buttons">
+                <button class="interactive-btn" id="like-btn">
+                    <i class="far fa-thumbs-up"></i> LIKE
+                </button>
+                <button class="interactive-btn" id="dislike-btn">
+                    <i class="far fa-thumbs-down"></i> DISLIKE
+                </button>
+            </div>
+            
+            <div class="playlist-section">
+                <div class="playlist-title">PLAYLIST</div>
+                <div class="playlist" id="playlist">
+                    <!-- Playlist will be generated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="subscribe-container">
+        <a href="https://www.youtube.com/@SoundSurge3" target="_blank" class="subscribe-btn-main">
+            <i class="fab fa-youtube"></i> SUBSCRIBE TO MY YOUTUBE
+        </a>
+    </div>
+
+    <script>
+        // Playlist data
+        const playlist = [
+            {
+                id: 1,
+                title: "Casablanca",
+                artist: "Emre Kabak",
+                videoId: "gBoEQvNKN_Q",
+            },
+            {
+                id: 2,
+                title: "Inta Eyh (Remix)",
+                artist: "XZEEZ",
+                videoId: "8QcgiI0BWe0",
+            },
+            {
+                id: 3,
+                title: "Hislerim ( Bass Boosted )",
+                artist: "Serhat Durmus",
+                videoId: "o2aQ3k-oArc",
+            },
+            {
+                id: 4,
+                title: "Adelante",
+                artist: "Otilia",
+                videoId: "bziEoDoH7ks",
+            }
+        ];
+
+        // Player variables
+        let player;
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let isLiked = false;
+        let isDisliked = false;
+
+        // Initialize YouTube Player
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                videoId: playlist[currentTrackIndex].videoId,
+                playerVars: {
+                    'playsinline': 1,
+                    'controls': 0,
+                    'modestbranding': 1,
+                    'rel': 0
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        // When player is ready
+        function onPlayerReady(event) {
+            updateTrackInfo();
+            updatePlaylist();
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            setInterval(updateProgress, 500);
+        }
+
+        // Handle player state changes
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                isPlaying = true;
+                document.getElementById('play-btn').innerHTML = '<i class="fas fa-pause"></i>';
+            } else if (event.data == YT.PlayerState.PAUSED || event.data == YT.PlayerState.ENDED) {
+                isPlaying = false;
+                document.getElementById('play-btn').innerHTML = '<i class="fas fa-play"></i>';
+                
+                if (event.data == YT.PlayerState.ENDED) {
+                    playNext();
+                }
+            }
+        }
+
+        // Update track information
+        function updateTrackInfo() {
+            const currentTrack = playlist[currentTrackIndex];
+            document.getElementById('track-title').textContent = currentTrack.title;
+            document.getElementById('track-artist').textContent = currentTrack.artist;
+        }
+
+        // Update playlist display
+        function updatePlaylist() {
+            const playlistElement = document.getElementById('playlist');
+            playlistElement.innerHTML = '';
+            
+            playlist.forEach((track, index) => {
+                const item = document.createElement('div');
+                item.className = `playlist-item ${index === currentTrackIndex ? 'active' : ''}`;
+                item.innerHTML = `
+                    <div class="track-number">${index + 1}</div>
+                    <div class="playlist-info">
+                        <div class="playlist-track-title">${track.title}</div>
+                        <div class="playlist-artist">${track.artist}</div>
+                    </div>
+                `;
+                item.addEventListener('click', () => {
+                    playTrack(index);
+                });
+                playlistElement.appendChild(item);
+            });
+        }
+
+        // Play specific track
+        function playTrack(index) {
+            currentTrackIndex = index;
+            player.loadVideoById(playlist[currentTrackIndex].videoId);
+            updateTrackInfo();
+            updatePlaylist();
+            isPlaying = true;
+            document.getElementById('play-btn').innerHTML = '<i class="fas fa-pause"></i>';
+        }
+
+        // Play next track
+        function playNext() {
+            currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
+            playTrack(currentTrackIndex);
+        }
+
+        // Play previous track
+        function playPrev() {
+            currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
+            playTrack(currentTrackIndex);
+        }
+
+        // Toggle play/pause
+        function togglePlay() {
+            if (isPlaying) {
+                player.pauseVideo();
+            } else {
+                player.playVideo();
+            }
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            if (player && player.getCurrentTime && player.getDuration) {
+                const currentTime = player.getCurrentTime();
+                const duration = player.getDuration();
+                
+                if (duration > 0) {
+                    const progressPercent = (currentTime / duration) * 100;
+                    document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+                    
+                    document.getElementById('current-time').textContent = formatTime(currentTime);
+                    document.getElementById('duration').textContent = formatTime(duration);
+                }
+            }
+        }
+
+        // Format time
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'short', month: 'short', day: 'numeric' };
+            const dateString = now.toLocaleDateString('en-US', options).toUpperCase();
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).toUpperCase();
+            document.getElementById('datetime').textContent = `${dateString} - ${timeString}`;
+        }
+
+        // Handle progress bar click
+        document.getElementById('progress-container').addEventListener('click', (e) => {
+            if (player && player.getDuration) {
+                const rect = e.target.getBoundingClientRect();
+                const percent = (e.clientX - rect.left) / rect.width;
+                const newTime = percent * player.getDuration();
+                player.seekTo(newTime, true);
+            }
+        });
+
+        // Add event listeners
+        document.getElementById('play-btn').addEventListener('click', togglePlay);
+        document.getElementById('next-btn').addEventListener('click', playNext);
+        document.getElementById('prev-btn').addEventListener('click', playPrev);
+        
+        document.getElementById('like-btn').addEventListener('click', () => {
+            isLiked = !isLiked;
+            isDisliked = false;
+            
+            if (isLiked) {
+                document.getElementById('like-btn').classList.add('liked');
+                document.getElementById('dislike-btn').classList.remove('liked');
+            } else {
+                document.getElementById('like-btn').classList.remove('liked');
+            }
+        });
+        
+        document.getElementById('dislike-btn').addEventListener('click', () => {
+            isDisliked = !isDisliked;
+            isLiked = false;
+            
+            if (isDisliked) {
+                document.getElementById('dislike-btn').classList.add('liked');
+                document.getElementById('like-btn').classList.remove('liked');
+            } else {
+                document.getElementById('dislike-btn').classList.remove('liked');
+            }
+        });
+
+        // Load YouTube IFrame API
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+    </script>
+</body>
+</html>
